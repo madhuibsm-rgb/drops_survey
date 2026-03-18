@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>the drops co — we are curious</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0e0c0a;
+    --white: #f5f2ed;
+    --cream: #ede8e0;
+    --ink: #1a1714;
+    --accent1: #e8441a;
+    --accent2: #4a3aff;
+    --accent3: #f0b429;
+    --muted: #8c8580;
+    --border: rgba(26,23,20,0.12);
+    --progress: #e8441a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--white);
+    color: var(--ink);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: var(--progress);
+    width: 0%;
+    transition: width 0.4s ease;
+    z-index: 100;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 40px 40px 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .logo span {
+    color: var(--accent1);
+  }
+
+  .question-counter {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* MAIN LAYOUT */
+  .survey-container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 60px 40px 120px;
+  }
+
+  /* INTRO SCREEN */
+  .intro-screen {
+    min-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .intro-tag {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent1);
+    margin-bottom: 32px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .intro-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(44px, 7vw, 72px);
+    line-height: 1.05;
+    color: var(--ink);
+    margin-bottom: 32px;
+  }
+
+  .intro-title em {
+    font-style: italic;
+    color: var(--accent1);
+  }
+
+  .intro-body {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--muted);
+    max-width: 480px;
+    margin-bottom: 48px;
+  }
+
+  .intro-details {
+    display: flex;
+    gap: 32px;
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+  }
+
+  .intro-detail {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .intro-detail::before {
+    content: '—';
+    color: var(--accent1);
+  }
+
+  .btn-start {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--ink);
+    color: var(--white);
+    padding: 18px 36px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s ease;
+    text-transform: lowercase;
+  }
+
+  .btn-start:hover {
+    background: var(--accent1);
+    transform: translateY(-1px);
+  }
+
+  .btn-start .arrow {
+    transition: transform 0.2s ease;
+  }
+
+  .btn-start:hover .arrow {
+    transform: translateX(4px);
+  }
+
+  /* QUESTION SCREENS */
+  .question-screen {
+    display: none;
+    min-height: 80vh;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .question-screen.active {
+    display: flex;
+  }
+
+  .q-number {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--accent1);
+    margin-bottom: 24px;
+    text-transform: uppercase;
+  }
+
+  .q-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(24px, 4vw, 38px);
+    line-height: 1.2;
+    color: var(--ink);
+    margin-bottom: 12px;
+  }
+
+  .q-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 40px;
+    line-height: 1.6;
+  }
+
+  /* INPUT STYLES */
+  .input-text, .input-paragraph {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid var(--ink);
+    padding: 12px 0;
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+    resize: none;
+  }
+
+  .input-paragraph {
+    border: 2px solid var(--border);
+    padding: 20px;
+    min-height: 140px;
+    font-size: 18px;
+    line-height: 1.6;
+  }
+
+  .input-text:focus, .input-paragraph:focus {
+    border-color: var(--accent1);
+  }
+
+  .input-text::placeholder, .input-paragraph::placeholder {
+    color: #ccc;
+    font-style: italic;
+  }
+
+  /* DROPDOWN */
+  .input-select {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid var(--ink);
+    padding: 12px 0;
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--ink);
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23e8441a' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    padding-right: 32px;
+  }
+
+  .input-select option {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+  }
+
+  /* MULTI-SELECT CHIPS */
+  .chips-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 18px;
+    border: 1.5px solid var(--border);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+    color: var(--muted);
+    background: transparent;
+  }
+
+  .chip:hover {
+    border-color: var(--accent1);
+    color: var(--accent1);
+  }
+
+  .chip.selected {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--white);
+  }
+
+  .chip.selected:hover {
+    background: var(--accent1);
+    border-color: var(--accent1);
+  }
+
+  /* Q1 special layout */
+  .q1-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: start;
+  }
+
+  .q1-label {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  /* NAVIGATION */
+  .nav-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 48px;
+  }
+
+  .btn-next, .btn-prev {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 28px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    border: 1.5px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    transition: all 0.2s ease;
+    text-transform: lowercase;
+  }
+
+  .btn-next {
+    background: var(--ink);
+    color: var(--white);
+  }
+
+  .btn-next:hover {
+    background: var(--accent1);
+    border-color: var(--accent1);
+  }
+
+  .btn-prev:hover {
+    background: var(--cream);
+  }
+
+  .btn-skip {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    margin-left: auto;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .btn-skip:hover {
+    color: var(--ink);
+  }
+
+  /* THANK YOU SCREEN */
+  .thankyou-screen {
+    display: none;
+    min-height: 80vh;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .thankyou-screen.active {
+    display: flex;
+  }
+
+  .thankyou-emoji {
+    font-size: 48px;
+    margin-bottom: 32px;
+  }
+
+  .thankyou-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(36px, 6vw, 60px);
+    line-height: 1.1;
+    margin-bottom: 24px;
+    color: var(--ink);
+  }
+
+  .thankyou-title em {
+    color: var(--accent1);
+    font-style: italic;
+  }
+
+  .thankyou-body {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--muted);
+    max-width: 440px;
+    margin-bottom: 40px;
+  }
+
+  .thankyou-tag {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent2);
+  }
+
+  /* DECORATIVE */
+  .deco-line {
+    width: 48px;
+    height: 2px;
+    background: var(--accent1);
+    margin-bottom: 32px;
+  }
+
+  /* CHAR COUNT */
+  .char-count {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 8px;
+    text-align: right;
+  }
+
+  /* FADE IN */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .question-screen.active .q-number,
+  .question-screen.active .q-text,
+  .question-screen.active .q-sub,
+  .question-screen.active .input-wrap,
+  .question-screen.active .nav-row {
+    animation: fadeUp 0.4s ease forwards;
+  }
+
+  .question-screen.active .q-text { animation-delay: 0.05s; }
+  .question-screen.active .q-sub { animation-delay: 0.1s; }
+  .question-screen.active .input-wrap { animation-delay: 0.15s; }
+  .question-screen.active .nav-row { animation-delay: 0.2s; }
+
+  /* ACCENT DOT */
+  .accent-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    background: var(--accent1);
+    border-radius: 50%;
+    vertical-align: middle;
+    margin-left: 6px;
+  }
+
+  /* FOOTER */
+  .survey-footer {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    padding: 16px 40px;
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .header { padding: 24px 24px 0; }
+    .survey-container { padding: 40px 24px 100px; }
+    .q1-layout { grid-template-columns: 1fr; gap: 32px; }
+    .survey-footer { padding: 16px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<header class="header">
+  <div class="logo">the drops <span>co</span></div>
+  <div class="question-counter" id="questionCounter"></div>
+</header>
+
+<div class="survey-container">
+
+  <!-- INTRO -->
+  <div class="intro-screen" id="introScreen">
+    <div class="intro-tag">pre-launch research · march 2026</div>
+    <h1 class="intro-title">we're building<br>something <em>for you.</em></h1>
+    <p class="intro-body">
+      we're a small team working on something thoughtful for gen z — and we genuinely can't get it right without understanding you better.<br><br>
+      nothing here is mandatory. skip whatever you want. but if you do share — we're really listening.
+    </p>
+    <div class="intro-details">
+      <div class="intro-detail">10 questions</div>
+      <div class="intro-detail">5 minutes</div>
+      <div class="intro-detail">anonymous</div>
+    </div>
+    <button class="btn-start" onclick="startSurvey()">
+      let's go <span class="arrow">→</span>
+    </button>
+  </div>
+
+  <!-- Q1 -->
+  <div class="question-screen" id="q1">
+    <div class="q-number">01 / 10</div>
+    <h2 class="q-text">how old are you, and what are you doing right now?</h2>
+    <p class="q-sub">pick your age and everything that applies to your life right now.</p>
+    <div class="input-wrap">
+      <div class="q1-layout">
+        <div>
+          <div class="q1-label">your age</div>
+          <select class="input-select" id="q1-age">
+            <option value="" disabled selected>select age</option>
+            <option value="15">15</option><option value="16">16</option>
+            <option value="17">17</option><option value="18">18</option>
+            <option value="19">19</option><option value="20">20</option>
+            <option value="21">21</option><option value="22">22</option>
+            <option value="23">23</option><option value="24">24</option>
+            <option value="25">25</option><option value="26">26</option>
+            <option value="27">27</option>
+          </select>
+        </div>
+        <div>
+          <div class="q1-label">your situation (pick all that apply)</div>
+          <div class="chips-group">
+            <div class="chip" onclick="toggleChip(this)">school</div>
+            <div class="chip" onclick="toggleChip(this)">undergrad</div>
+            <div class="chip" onclick="toggleChip(this)">postgrad</div>
+            <div class="chip" onclick="toggleChip(this)">working</div>
+            <div class="chip" onclick="toggleChip(this)">freelancing</div>
+            <div class="chip" onclick="toggleChip(this)">gap year</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-next" onclick="nextQ(2)">next →</button>
+      <button class="btn-skip" onclick="nextQ(2)">skip</button>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="question-screen" id="q2">
+    <div class="q-number">02 / 10</div>
+    <h2 class="q-text">if you had to describe yourself in three words — what would they be?</h2>
+    <p class="q-sub">first instinct. don't overthink it.</p>
+    <div class="input-wrap">
+      <input class="input-text" type="text" id="q2-ans" placeholder="honest, restless, trying..." maxlength="100">
+      <div class="char-count" id="q2-count">0 / 100</div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-prev" onclick="nextQ(1)">← back</button>
+      <button class="btn-next" onclick="nextQ(3)">next →</button>
+      <button class="btn-skip" onclick="nextQ(3)">skip</button>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="question-screen" id="q3">
+    <div class="q-number">03 / 10</div>
+    <h2 class="q-text">when you imagine yourself 3 years from now — what does that version of you look like?</h2>
+    <p class="q-sub">where are they, what are they doing, how do they feel?</p>
+    <div class="input-wrap">
+      <textarea class="input-paragraph" id="q3-ans" placeholder="they wake up in a different city. they have their own space. they feel — finally — like they earned it..." maxlength="600"></textarea>
+      <div class="char-count" id="q3-count">0 / 600</div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-prev" onclick="nextQ(2)">← back</button>
+      <button class="btn-next" onclick="nextQ(4)">next →</button>
+      <button class="btn-skip" onclick="nextQ(4)">skip</button>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="question-screen" id="q4">
+    <div class="q-number">04 / 10</div>
+    <h2 class="q-text">walk us through a typical morning.</h2>
+    <p class="q-sub">what actually happens — from the moment you wake up.</p>
+    <div class="input-wrap">
+      <textarea class="input-paragraph" id="q4-ans" placeholder="alarm at 7. snooze twice. scroll for 20 minutes before even sitting up. wonder if this is it..." maxlength="600"></textarea>
+      <div class="char-count" id="q4-count">0 / 600</div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-prev" onclick="nextQ(3)">← back</button>
+      <button class="btn-next" onclick="nextQ(5)">next →</button>
+      <button class="btn-skip" onclick="nextQ(5)">skip</button>
+    </div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="question-screen" id="q5">
+    <div class="q-number">05 / 10</div>
+    <h2 class="q-text">what's the most exhausting thing about being your age right now?</h2>
+    <p class="q-sub">the thing nobody really talks about but everyone feels.</p>
+    <div class="input-wrap">
+      <input class="input-text" type="text" id="q5-ans" placeholder="pretending to have it together..." maxlength="200">
+      <div class="char-count" id="q5-count">0 / 200</div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-prev" onclick="nextQ(4)">← back</button>
+      <button class="btn-next" onclick="nextQ(6)">next →</button>
+      <button class="btn-skip" onclick="nextQ(6)">skip</button>
+    </div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="question-screen" id="q6">
+    <div class="q-number">06 / 10</div>
+    <h2 class="q-text">what genuinely makes you happy?</h2>
+    <p class="q-sub">not what should make you happy — what actually does.</p>
+    <div class="input-wrap">
+      <input class="input-text" type="text" id="q6-ans" placeholder="sitting alone with a good playlist..." maxlength="200">
+      <div class="char-count" id="q6-count">0 / 200</div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-prev" onclick="nextQ(5)">← back</button>
+      <button class="btn-next" onclick="nextQ(7)">next →</button>
+      <button class="btn-skip" onclick="nextQ(7)">skip</button>
+    </div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="question-screen" id="q7">
+    <div class="q-number">07 / 10</div>
+    <h2 class="q-text">what do you want people to think of you when you walk into a room?</h2>
+    <p class="q-sub">be honest. no judgment here.</p>
+    <div class="input-wrap">
+      <input class="input-text" type="text" id="q7-ans" placeholder="that she has somewhere better to be..." maxlength="200">
+      <div class="char-count" id="q7-count">0 / 200</div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-prev" onclick="nextQ(6)">← back</button>
+      <button class="btn-next" onclick="nextQ(8)">next →</button>
+      <button class="btn-skip" onclick="nextQ(8)">skip</button>
+    </div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="question-screen" id="q8">
+    <div class="q-number">08 / 10</div>
+    <h2 class="q-text">who are you trying to impress right now — and why?</h2>
+    <p class="q-sub">yourself counts.</p>
+    <div class="input-wrap">
+      <input class="input-text" type="text" id="q8-ans" placeholder="nobody. myself. that's the problem." maxlength="200">
+      <div class="char-count" id="q8-count">0 / 200</div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-prev" onclick="nextQ(7)">← back</button>
+      <button class="btn-next" onclick="nextQ(9)">next →</button>
+      <button class="btn-skip" onclick="nextQ(9)">skip</button>
+    </div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="question-screen" id="q9">
+    <div class="q-number">09 / 10</div>
+    <h2 class="q-text">who do you look up to, and what are you obsessed with lately?</h2>
+    <p class="q-sub">could be anyone, anything. we're curious about your world.</p>
+    <div class="input-wrap">
+      <input class="input-text" type="text" id="q9-ans" placeholder="my older cousin. making sourdough. also dupe makeup." maxlength="200">
+      <div class="char-count" id="q9-count">0 / 200</div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-prev" onclick="nextQ(8)">← back</button>
+      <button class="btn-next" onclick="nextQ(10)">next →</button>
+      <button class="btn-skip" onclick="nextQ(10)">skip</button>
+    </div>
+  </div>
+
+  <!-- Q10 -->
+  <div class="question-screen" id="q10">
+    <div class="q-number">10 / 10</div>
+    <h2 class="q-text">which of these feels most like you right now?</h2>
+    <p class="q-sub">pick everything that lands. there's no wrong answer.</p>
+    <div class="input-wrap">
+      <div class="chips-group">
+        <div class="chip" onclick="toggleChip(this)">figuring it out</div>
+        <div class="chip" onclick="toggleChip(this)">quietly ambitious</div>
+        <div class="chip" onclick="toggleChip(this)">chronically online</div>
+        <div class="chip" onclick="toggleChip(this)">performing wellness</div>
+        <div class="chip" onclick="toggleChip(this)">high-functioning chaos</div>
+        <div class="chip" onclick="toggleChip(this)">building something</div>
+        <div class="chip" onclick="toggleChip(this)">just surviving</div>
+      </div>
+      <div style="margin-top: 16px;">
+        <div class="q1-label">none of these — i'd say:</div>
+        <input class="input-text" type="text" id="q10-other" placeholder="write your own..." maxlength="100" style="font-size: 16px;">
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-prev" onclick="nextQ(9)">← back</button>
+      <button class="btn-next" onclick="submitSurvey()">submit →</button>
+    </div>
+  </div>
+
+  <!-- THANK YOU -->
+  <div class="thankyou-screen" id="thankyouScreen">
+    <div class="deco-line"></div>
+    <div class="thankyou-title">you dropped<br>something <em>real.</em></div>
+    <p class="thankyou-body">
+      that's exactly what we needed.<br><br>
+      we're building the drops co for people like you — real ones who are navigating a lot, all at once. your answers just made us better at that.
+    </p>
+    <div class="thankyou-tag">the drops co · coming 2026</div>
+  </div>
+
+</div>
+
+<div class="survey-footer" id="surveyFooter" style="display:none;">
+  <span>the drops co · consumer research</span>
+  <span id="footerProgress">question 1 of 10</span>
+</div>
+
+<script>
+  let currentQ = 0;
+  const totalQ = 10;
+
+  function updateProgress(q) {
+    const pct = (q / totalQ) * 100;
+    document.getElementById('progressBar').style.width = pct + '%';
+    if (q > 0) {
+      document.getElementById('questionCounter').textContent = q + ' / ' + totalQ;
+      document.getElementById('footerProgress').textContent = 'question ' + q + ' of ' + totalQ;
+      document.getElementById('surveyFooter').style.display = 'flex';
+    }
+  }
+
+  function startSurvey() {
+    document.getElementById('introScreen').style.display = 'none';
+    nextQ(1);
+  }
+
+  function nextQ(num) {
+    // hide all
+    document.querySelectorAll('.question-screen').forEach(el => {
+      el.classList.remove('active');
+    });
+    if (num > 0 && num <= totalQ) {
+      const target = document.getElementById('q' + num);
+      if (target) {
+        target.classList.add('active');
+        currentQ = num;
+        updateProgress(num);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+  }
+
+  async function submitSurvey() {
+    const getChips = (containerId) => {
+      const chips = document.querySelectorAll('#' + containerId + ' .chip.selected');
+      return Array.from(chips).map(c => c.textContent.trim()).join(', ');
+    };
+
+    const data = {
+      age:        document.getElementById('q1-age')?.value || '',
+      situation:  getChips('q1'),
+      threeWords: document.getElementById('q2-ans')?.value || '',
+      threeYears: document.getElementById('q3-ans')?.value || '',
+      morning:    document.getElementById('q4-ans')?.value || '',
+      exhausting: document.getElementById('q5-ans')?.value || '',
+      happy:      document.getElementById('q6-ans')?.value || '',
+      room:       document.getElementById('q7-ans')?.value || '',
+      impress:    document.getElementById('q8-ans')?.value || '',
+      obsessed:   document.getElementById('q9-ans')?.value || '',
+      feelsLike:  getChips('q10'),
+      other:      document.getElementById('q10-other')?.value || ''
+    };
+
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx_Vksu2B4thCgdzj-CkWPu-je39MDSG1VCWetvUs3jNoztFzlqC_zhepUNAT3AiPnPRA/exec';
+
+    // show thank you immediately
+    document.querySelectorAll('.question-screen').forEach(el => el.classList.remove('active'));
+    document.getElementById('surveyFooter').style.display = 'none';
+    document.getElementById('questionCounter').textContent = '';
+    document.getElementById('progressBar').style.width = '100%';
+    document.getElementById('thankyouScreen').classList.add('active');
+    setTimeout(() => {
+      document.getElementById('progressBar').style.background = '#4a3aff';
+    }, 300);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // send data in background
+    try {
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+    } catch (err) {
+      console.error('Submission error:', err);
+    }
+  }
+
+  function toggleChip(el) {
+    el.classList.toggle('selected');
+  }
+
+  // char counters
+  function addCounter(inputId, countId, max) {
+    const el = document.getElementById(inputId);
+    const cnt = document.getElementById(countId);
+    if (!el || !cnt) return;
+    el.addEventListener('input', () => {
+      cnt.textContent = el.value.length + ' / ' + max;
+      if (el.value.length > max * 0.9) cnt.style.color = '#e8441a';
+      else cnt.style.color = '';
+    });
+  }
+
+  addCounter('q2-ans', 'q2-count', 100);
+  addCounter('q3-ans', 'q3-count', 600);
+  addCounter('q4-ans', 'q4-count', 600);
+  addCounter('q5-ans', 'q5-count', 200);
+  addCounter('q6-ans', 'q6-count', 200);
+  addCounter('q7-ans', 'q7-count', 200);
+  addCounter('q8-ans', 'q8-count', 200);
+  addCounter('q9-ans', 'q9-count', 200);
+
+  // enter to advance (for single line inputs)
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && currentQ > 0 && currentQ < totalQ) {
+      const active = document.querySelector('.question-screen.active');
+      if (active) {
+        const focused = document.activeElement;
+        if (focused && focused.tagName === 'INPUT') {
+          e.preventDefault();
+          nextQ(currentQ + 1);
+        }
+      }
+    }
+  });
+</script>
+</body>
+</html>
